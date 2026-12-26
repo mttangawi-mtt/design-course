@@ -258,14 +258,14 @@ function openLesson(id,stage=0){
    </div>
    <section class="block stageBlock${stage===3?" limits":""}"><h2>${esc(t().stages[stage])}</h2>${bodies[stage]}</section>
    <div class="stageNav">
-     <button class="ghostBtn" id="stagePrev" ${stage===0?"disabled":""}>${ar?"›":"‹"} ${t().stagePrev}</button>
+     <button class="ghostBtn" id="stagePrev" ${stage===0?"disabled":""}>${ar?"→":"←"} ${t().stagePrev}</button>
      ${last
-       ?`<button class="primaryBtn" id="doneBtn">${state.done[l.id]?t().done:t().markDone}</button>`
-       :`<button class="primaryBtn" id="stageNext">${t().stageNext} ${ar?"‹":"›"}</button>`}
+       ?`<button class="primaryBtn" id="doneBtn">${state.done[l.id]?t().done:t().markDone} ${ar?"←":"→"}</button>`
+       :`<button class="primaryBtn" id="stageNext">${t().stageNext} ${ar?"←":"→"}</button>`}
    </div>
    <div class="lessonNav">
-     ${prev?`<button class="ghostBtn small" id="prevBtn">${ar?"›":"‹"} ${t().prev}</button>`:"<span></span>"}
-     ${next?`<button class="ghostBtn small" id="nextBtn">${t().next} ${ar?"‹":"›"}</button>`:"<span></span>"}
+     ${prev?`<button class="ghostBtn small" id="prevBtn">${ar?"→":"←"} ${t().prev}</button>`:"<span></span>"}
+     ${next?`<button class="ghostBtn small" id="nextBtn">${t().next} ${ar?"←":"→"}</button>`:"<span></span>"}
    </div>`;
   /* تنقّل المراحل: السابق/التالي والنقاط المرقّمة */
   const go=n=>openLesson(id,n);

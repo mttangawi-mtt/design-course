@@ -1,53 +1,31 @@
 <!doctype html>
-<!--
-  التصميم — index.html
-  هيكل الصفحة فقط. الشكل في style.css، والمحتوى والمنطق في script.js.
-  افتح هذا الملف مباشرة في المتصفح أو انشر المجلد كما هو.
--->
-<html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>التصميم</title>
-    <meta
-      name="description"
-      content="التصميم — كورسات تصميم تفاعلية بالعربية والإنجليزية: ستة كورسات و55 درسًا في UI/UX وFigma بمهام واختبارات ومشاريع."
-    />
-    <!-- سكربت صغير مقصود داخل الصفحة: يطبق اللغة والمظهر المحفوظين
-     قبل أول رسم حتى لا تومض الصفحة. المنطق الكامل في script.js -->
-    <script>
-      try {
-        var p = JSON.parse(localStorage.getItem("arabic-design-course-prefs"));
-        if (p) {
-          var h = document.documentElement;
-          if (p.lang === "en") {
-            h.lang = "en";
-            h.dir = "ltr";
-          }
-          if (p.theme === "light") h.dataset.theme = "light";
-        }
-      } catch (e) {}
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <!-- الشكل كاملًا في style.css -->
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="layout">
-      <aside class="sidebar" id="sidebar"></aside>
-      <div class="main">
-        <header class="topbar" id="topbar"></header>
-        <main class="content" id="app"></main>
-      </div>
-    </div>
-    <nav class="bottom-nav" id="bottomnav"></nav>
-    <div class="toast" id="toast" role="status"></div>
-    <!-- المنطق والمحتوى كاملًا في script.js -->
-    <script src="script.js" defer></script>
-  </body>
+<!-- التصميم v3 — منصة تعليمية عربية أصلية. المحتوى في script.js (DATA).
+     لتعديل درس ابحث عن id الدرس. لا تغيّر مفاتيح localStorage. -->
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التصميم — تعلّم UI/UX بالعربية</title>
+<meta name="description" content="منصة عربية لتعلم أساسيات التصميم وأبحاث تجربة المستخدم وواجهات المستخدم وFigma بأمثلة بصرية ومهام صغيرة.">
+<script>try{var p=JSON.parse(localStorage.getItem("arabic-design-course-prefs"));if(p){var h=document.documentElement;if(p.lang==="en"){h.lang="en";h.dir="ltr"}if(p.theme)h.dataset.theme=p.theme}}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="brand" id="brandBtn" type="button"><span class="brandMark" aria-hidden="true">◆</span><span id="brandName">التصميم</span></button>
+  <div class="topActions">
+    <button id="sideBtn" type="button" class="ghostBtn" aria-expanded="false" aria-controls="sidebar">☰ الدروس</button>
+    <input id="search" type="search" autocomplete="off">
+    <button id="langBtn" type="button" class="ghostBtn">EN</button>
+    <button id="themeBtn" type="button" class="ghostBtn" aria-label="theme">◐</button>
+  </div>
+</header>
+<div class="layout sideClosed" id="layout">
+  <aside class="sidebar" id="sidebar" hidden aria-label="courses"></aside>
+  <main class="main" id="main" tabindex="-1"></main>
+</div>
+<script src="script.js"></script>
+</body>
 </html>

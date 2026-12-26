@@ -6,9 +6,12 @@
    - مفاتيح localStorage لا تتغير أبدًا حتى لا يضيع تقدم المستخدمين:
        arabic-design-course-prefs / arabic-design-course-progress
      (نفس مفاتيح v2). التقدم بالإكمال فقط، لا XP.
-   - كل درس: مفهوم، لماذا، كيف، حدود، مثال بصري (شاشتا هاتف قبل/بعد أو
-     جدول حقيقي أو تدفق أو مخطط Figma موسوم كمخطط لا لقطة)، مهمة صغيرة
-     داخل الموقع، اختبار سيناريو — وكلها بخيار «عرض الإجابة».
+   - كل درس مقسّم إلى ٦ مراحل تُعرض واحدة في كل مرة (لا صفحة واحدة طويلة):
+     ١ الهدف والمفهوم (+لماذا يهم)، ٢ مثال بصري (شاشتا هاتف قبل/بعد أو جدول
+     حقيقي أو تدفق أو مخطط Figma موسوم كمخطط لا لقطة)، ٣ كيف تطبّقه،
+     ٤ انتبه، ٥ مهمة صغيرة داخل الموقع، ٦ اختبار سيناريو — والمهمة والاختبار
+     بخيار «عرض الإجابة». تنقّل «السابق/التالي» وشريط «المرحلة x من ٦» أعلى
+     الدرس، وزر الإنهاء في المرحلة الأخيرة فقط يعلّم الإكمال وينقل للدرس التالي.
    - Vanilla JS فقط، بلا مكتبات.
    ========================================================================== */
 "use strict";
@@ -18,23 +21,27 @@ const LS_KEY = "arabic-design-course-progress";
 const LS_KEY_LEGACY = "arabic-design-course-v1";
 const I18N = {
   ar:{brand:"التصميم",search:"ابحث عن درس…",heroT:"تعلّم التصميم بأمثلة تراها بعينك",
-    heroP:"ستة كورسات من أساسيات التصميم إلى التطبيق العملي. كل درس فيه مثال بصري قبل/بعد، ومهمة صغيرة واحدة، واختبار قصير.",
+    heroP:"ستة كورسات من أساسيات التصميم إلى التطبيق العملي. كل درس مقسّم إلى مراحل قصيرة: مفهوم، مثال بصري قبل/بعد، تطبيق، مهمة صغيرة، واختبار قصير.",
     lessons:"درس",mins:"دقيقة",lessonsBtn:"☰ الدروس",theme:"تبديل المظهر",title:"التصميم — تعلّم UI/UX بالعربية",goal:"بعد هذا الدرس سوف تستطيع أن",concept:"المفهوم",why:"لماذا يهم؟",
     how:"كيف تطبّقه",limits:"انتبه",example:"مثال",
     task:"مهمة صغيرة",quiz:"اختبر فهمك",show:"عرض الإجابة",check:"تحقق",
     correct:"صحيح. ",wrong:"ليست الإجابة الأقوى. ",model:"إجابة نموذجية: ",
     done:"أنهيت الدرس ✓ — التالي",markDone:"أنهيت الدرس — التالي",prev:"الدرس السابق",next:"الدرس التالي",
     home:"الرئيسية",progress:"تقدمك الكلي",cert:"شهادة إكمال",certReady:"أكملت كل دروس هذا الكورس",
-    writePh:"اكتب إجابتك بجملة أو جملتين…",noResults:"لا نتائج مطابقة.",before:"قبل",after:"بعد"},
+    writePh:"اكتب إجابتك بجملة أو جملتين…",noResults:"لا نتائج مطابقة.",before:"قبل",after:"بعد",
+    stage:"المرحلة",of:"من",stagePrev:"المرحلة السابقة",stageNext:"المرحلة التالية",
+    stages:["الهدف والمفهوم","مثال بصري","كيف تطبّقه","انتبه","مهمة صغيرة","اختبر فهمك"]},
   en:{brand:"Design",search:"Search a lesson…",heroT:"Learn design with examples you can see",
-    heroP:"Six courses from design basics to practical UI. Every lesson has a before/after visual, one small task, and a short quiz.",
+    heroP:"Six courses from design basics to practical UI. Every lesson is split into short stages: concept, before/after visual, application, one small task, and a short quiz.",
     lessons:"lessons",mins:"min",lessonsBtn:"☰ Lessons",theme:"Toggle theme",title:"Design — Learn UI/UX in Arabic & English",goal:"After this lesson you can",concept:"The concept",why:"Why it matters",
     how:"How to apply it",limits:"Watch out",example:"Example",
     task:"Small task",quiz:"Check your understanding",show:"Show answer",check:"Check",
     correct:"Correct. ",wrong:"Not the strongest answer. ",model:"Model answer: ",
     done:"Done ✓ — next lesson",markDone:"Done — next lesson",prev:"Previous lesson",next:"Next lesson",
     home:"Home",progress:"Your overall progress",cert:"Certificate of completion",certReady:"You completed every lesson in this course",
-    writePh:"Write your answer in a sentence or two…",noResults:"No matching results.",before:"Before",after:"After"}
+    writePh:"Write your answer in a sentence or two…",noResults:"No matching results.",before:"Before",after:"After",
+    stage:"Stage",of:"of",stagePrev:"Previous stage",stageNext:"Next stage",
+    stages:["Goal & concept","Visual example","How to apply it","Watch out","Small task","Check your understanding"]}
 };
 let prefs={lang:"ar",theme:"dark"};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(PREF_KEY))||{});}catch(e){}
@@ -47,7 +54,7 @@ const t=()=>I18N[prefs.lang];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const allLessons=()=>DATA.courses.flatMap(c=>c.lessons.map(l=>({...l,course:c})));
 const findLesson=id=>allLessons().find(l=>l.id===id);
-let view={kind:"home",id:null};
+let view={kind:"home",id:null,stage:0};
 
 function applyPrefs(){
   document.documentElement.lang=prefs.lang;
@@ -77,7 +84,7 @@ function renderSidebar(){
   sb.querySelectorAll("[data-course]").forEach(b=>b.onclick=()=>openCourse(b.dataset.course));
 }
 function renderHome(){
-  view={kind:"home",id:null};
+  view={kind:"home",id:null,stage:0};
   const all=allLessons(),done=all.filter(l=>state.done[l.id]).length;
   document.getElementById("main").innerHTML=`
    <div class="hero"><h1>${t().heroT}</h1><p>${t().heroP}</p>
@@ -208,58 +215,84 @@ function choiceHTML(key,q,options,answer,why){
     (picked!==undefined?`<div class="feedback">${picked===answer?t().correct:t().wrong}${esc(why||"")}</div>`:"")+
     `<p><button class="ghostBtn" data-show="${key}">${t().show}</button></p><div id="show-${key}"></div>`;
 }
-function openLesson(id){
+/* ---------- الدرس: ٦ مراحل، واحدة في كل مرة ----------
+   المراحل: ٠ الهدف والمفهوم، ١ مثال بصري، ٢ كيف تطبّقه، ٣ انتبه،
+   ٤ مهمة صغيرة، ٥ اختبار. المحتوى نفسه المختصر المدقّق، موزّعًا فقط.
+   الإجابة على المهمة/الاختبار تعيد رسم المرحلة نفسها لا الدرس من أوله. */
+const STAGE_COUNT=6;
+function openLesson(id,stage=0){
   const l=findLesson(id);if(!l)return renderHome();
-  view={kind:"lesson",id};
+  stage=Math.max(0,Math.min(STAGE_COUNT-1,stage|0));
+  view={kind:"lesson",id,stage};
   const ar=prefs.lang==="ar", en=l.en||{};
   const concept=ar?l.concept:(en.concept||l.concept), how=ar?l.how:(en.how||l.how);
   const all=allLessons(),idx=all.findIndex(x=>x.id===id);
   const prev=all[idx-1],next=all[idx+1];
   const p=courseProgress(l.course);
-  document.getElementById("main").innerHTML=`
-   <div class="lessonHead"><span class="meta">${esc(ar?l.course.title:l.course.en)} · ${esc(ar?(l.unit||""):(en.unit||l.unit||""))} · ${l.mins} ${t().mins}</span>
-   <h1>${esc(ar?l.title:l.enTitle)}</h1>
-   <div class="goal"><b>${t().goal}:</b> ${esc(ar?String(l.goal).replace(/^أن\s+/,""):(en.goal||l.goal))}</div></div>
-   <section class="block"><h2>${t().concept}</h2>${concept.map(x=>`<p>${esc(x)}</p>`).join("")}
-     <h3>${t().why}</h3><p>${esc(ar?l.why:(en.why||l.why))}</p></section>
-   <section class="block"><h2>${t().example}</h2>${visualHTML(ar?l.visual:(en.visual||l.visual))}</section>
-   <section class="block"><h2>${t().how}</h2><ol class="how">${how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></section>
-   <section class="block limits"><h2>${t().limits}</h2><p>${esc(ar?l.limits:(en.limits||l.limits))}</p></section>
-   <section class="block"><h2>${t().task}</h2>
-     ${l.task.kind==="choice"
+  const last=stage===STAGE_COUNT-1;
+  /* جسم المرحلة الحالية فقط */
+  const bodies=[
+   `<div class="goal"><b>${t().goal}:</b> ${esc(ar?String(l.goal).replace(/^أن\s+/,""):(en.goal||l.goal))}</div>
+    ${concept.map(x=>`<p>${esc(x)}</p>`).join("")}
+    <h3>${t().why}</h3><p>${esc(ar?l.why:(en.why||l.why))}</p>`,
+   `${visualHTML(ar?l.visual:(en.visual||l.visual))}`,
+   `<ol class="how">${how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`,
+   `<p>${esc(ar?l.limits:(en.limits||l.limits))}</p>`,
+   `${l.task.kind==="choice"
        ?choiceHTML(l.id+"-task",ar?l.task.prompt:(en.task||l.task.prompt),ar?l.task.options:(en.taskOptions||l.task.options),l.task.answer,ar?l.task.feedback:(en.taskFeedback||l.task.feedback))
        :`<p><b>${esc(ar?l.task.prompt:(en.task||l.task.prompt))}</b></p>
          <textarea class="write" id="write-${l.id}" placeholder="${t().writePh}">${esc(state.answers[l.id+"-write"]||"")}</textarea>
          <p><button class="primaryBtn" id="checkWrite">${t().check}</button>
          <button class="ghostBtn" data-show="${l.id}-task">${t().show}</button></p>
-         <div id="writeFb"></div><div id="show-${l.id}-task"></div>`}
-   </section>
-   <section class="block"><h2>${t().quiz}</h2>
-     ${choiceHTML(l.id+"-quiz",ar?l.quiz.q:(en.quizQ||l.quiz.q),ar?l.quiz.options:(en.quizOptions||l.quiz.options),l.quiz.answer,ar?l.quiz.why:(en.quizWhy||l.quiz.why))}
-   </section>
-   ${p.done===p.total&&l.course.lessons[l.course.lessons.length-1].id===l.id?`<div class="cert"><h2>${t().cert}</h2><p>${esc(ar?l.course.title:l.course.en)}</p><p class="meta">${t().certReady}</p></div>`:""}
-   <div class="navRow">
-     ${prev?`<button class="ghostBtn" id="prevBtn">${ar?"›":"‹"} ${t().prev}</button>`:"<span></span>"}
-     <button class="primaryBtn" id="doneBtn">${state.done[l.id]?t().done:t().markDone}</button>
-     ${next?`<button class="ghostBtn" id="nextBtn">${t().next} ${ar?"‹":"›"}</button>`:"<span></span>"}
+         <div id="writeFb"></div><div id="show-${l.id}-task"></div>`}`,
+   `${choiceHTML(l.id+"-quiz",ar?l.quiz.q:(en.quizQ||l.quiz.q),ar?l.quiz.options:(en.quizOptions||l.quiz.options),l.quiz.answer,ar?l.quiz.why:(en.quizWhy||l.quiz.why))}
+    ${p.done===p.total&&l.course.lessons[l.course.lessons.length-1].id===l.id?`<div class="cert"><h2>${t().cert}</h2><p>${esc(ar?l.course.title:l.course.en)}</p><p class="meta">${t().certReady}</p></div>`:""}`
+  ];
+  document.getElementById("main").innerHTML=`
+   <div class="lessonHead"><span class="meta">${esc(ar?l.course.title:l.course.en)} · ${esc(ar?(l.unit||""):(en.unit||l.unit||""))} · ${l.mins} ${t().mins}</span>
+   <h1>${esc(ar?l.title:l.enTitle)}</h1></div>
+   <div class="stageProgress" aria-label="${t().stage} ${stage+1} ${t().of} ${STAGE_COUNT}: ${esc(t().stages[stage])}">
+     <div class="stageMeta"><b>${t().stage} ${stage+1} ${t().of} ${STAGE_COUNT}</b><span>${esc(t().stages[stage])}</span></div>
+     <div class="bar stageBar" role="progressbar" aria-valuemin="1" aria-valuemax="${STAGE_COUNT}" aria-valuenow="${stage+1}"><i style="width:${(stage+1)/STAGE_COUNT*100}%"></i></div>
+     <div class="stageDots">${t().stages.map((name,i)=>`<button type="button" class="stageDot${i===stage?" active":i<stage?" passed":""}" data-stage="${i}" aria-label="${t().stage} ${i+1}: ${esc(name)}" aria-current="${i===stage?"step":"false"}">${i+1}</button>`).join("")}</div>
+   </div>
+   <section class="block stageBlock${stage===3?" limits":""}"><h2>${esc(t().stages[stage])}</h2>${bodies[stage]}</section>
+   <div class="stageNav">
+     <button class="ghostBtn" id="stagePrev" ${stage===0?"disabled":""}>${ar?"›":"‹"} ${t().stagePrev}</button>
+     ${last
+       ?`<button class="primaryBtn" id="doneBtn">${state.done[l.id]?t().done:t().markDone}</button>`
+       :`<button class="primaryBtn" id="stageNext">${t().stageNext} ${ar?"‹":"›"}</button>`}
+   </div>
+   <div class="lessonNav">
+     ${prev?`<button class="ghostBtn small" id="prevBtn">${ar?"›":"‹"} ${t().prev}</button>`:"<span></span>"}
+     ${next?`<button class="ghostBtn small" id="nextBtn">${t().next} ${ar?"‹":"›"}</button>`:"<span></span>"}
    </div>`;
+  /* تنقّل المراحل: السابق/التالي والنقاط المرقّمة */
+  const go=n=>openLesson(id,n);
+  const sp=document.getElementById("stagePrev"),sn=document.getElementById("stageNext");
+  if(sp)sp.onclick=()=>go(stage-1);
+  if(sn)sn.onclick=()=>go(stage+1);
+  document.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>go(+b.dataset.stage));
+  /* إجابات المهمة/الاختبار: تبقى في المرحلة نفسها */
   document.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{
-    state.answers[b.dataset.choice]=+b.dataset.i;saveState();openLesson(id);});
+    state.answers[b.dataset.choice]=+b.dataset.i;saveState();openLesson(id,stage);});
   document.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{
     const key=b.dataset.show,box=document.getElementById("show-"+key);if(!box)return;
     if(key.endsWith("-task")){state.answers[key]=l.task.answer;saveState();
       box.innerHTML=`<div class="feedback">${t().model}${esc(ar?(l.task.model||l.task.feedback||""):(en.taskModel||en.taskFeedback||l.task.model||""))}</div>`;
-      if(l.task.kind==="choice")openLesson(id);}
-    else{state.answers[key]=l.quiz.answer;saveState();openLesson(id);}});
+      if(l.task.kind==="choice")openLesson(id,stage);}
+    else{state.answers[key]=l.quiz.answer;saveState();openLesson(id,stage);}});
   const cw=document.getElementById("checkWrite");
   if(cw)cw.onclick=()=>{const v=document.getElementById("write-"+l.id).value.trim();
     state.answers[l.id+"-write"]=v;saveState();
     document.getElementById("writeFb").innerHTML=`<div class="feedback">${v.length>=15?esc(ar?l.task.feedback:(en.taskFeedback||l.task.feedback||"")):esc(ar?"اكتب جملة كاملة على الأقل ثم قارنها بالإجابة النموذجية.":"Write at least one full sentence, then compare with the model answer.")}</div>`;};
-  document.getElementById("doneBtn").onclick=()=>{
+  /* زر الإنهاء (المرحلة الأخيرة فقط): يعلّم الإكمال وينقل للدرس التالي */
+  const db=document.getElementById("doneBtn");
+  if(db)db.onclick=()=>{
     const wasDone=!!state.done[l.id];
     state.done[l.id]=true;saveState();
     const cp=courseProgress(l.course);
-    if(!wasDone&&cp.done===cp.total&&l.course.lessons[l.course.lessons.length-1].id===l.id)openLesson(l.id); /* أظهر الشهادة أولًا */
+    if(!wasDone&&cp.done===cp.total&&l.course.lessons[l.course.lessons.length-1].id===l.id)openLesson(l.id,stage); /* أظهر الشهادة أولًا */
     else if(next)openLesson(next.id);else renderHome();};
   const pb=document.getElementById("prevBtn"),nb=document.getElementById("nextBtn");
   if(pb)pb.onclick=()=>openLesson(prev.id); if(nb)nb.onclick=()=>openLesson(next.id);
@@ -272,7 +305,7 @@ if(sideBtn)sideBtn.onclick=()=>{const sb=document.getElementById("sidebar"),lay=
   const open=sb.hidden;sb.hidden=!open;lay.classList.toggle("sideClosed",!open);
   sideBtn.setAttribute("aria-expanded",String(open));};
 document.getElementById("langBtn").onclick=()=>{prefs.lang=prefs.lang==="ar"?"en":"ar";savePrefs();applyPrefs();
-  view.kind==="lesson"?openLesson(view.id):renderHome();};
+  view.kind==="lesson"?openLesson(view.id,view.stage||0):renderHome();};
 document.getElementById("themeBtn").onclick=()=>{prefs.theme=prefs.theme==="light"?"dark":"light";savePrefs();applyPrefs();};
 document.getElementById("search").addEventListener("input",e=>{
   const q=e.target.value.trim().toLowerCase();if(!q)return renderHome();
